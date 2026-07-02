@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Estacionamento - 25 Vagas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #f5f5f5;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            padding: 15px;
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .tabs {
+            display: flex;
+            background: white;
+            border-bottom: 2px solid #e0e0e0;
+            padding: 0 15px;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.3s;
+            border-radius: 5px 5px 0 0;
+        }
+
+        .tab-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 20px;
+            background: white;
+            animation: fadeIn 0.3s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: transform 0.2s;
+            margin: 5px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+            color: #333;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .parking-spots {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 10px;
+        }
+
+        .spot {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .spot.available {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .spot.occupied {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .spot.preferential {
+            background: #fff3cd;
+            border-color: #ffc107;
+        }
+
+        .spot:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .spot-number {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .spot-status {
+            font-size: 10px;
+            margin-top: 5px;
+        }
+
+        .message {
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .selected-spot {
+            background: #007bff;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-bar input,
+        .filter-bar select {
+            width: auto;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .tempo-container {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+            border: 2px solid #667eea;
+        }
+
+        .tempo-option {
+            display: inline-block;
+            margin: 5px;
+        }
+
+        .tempo-option input {
+            display: none;
+        }
+
+        .tempo-option label {
+            display: inline-block;
+            padding: 6px 15px;
+            background: #e0e0e0;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 0;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .tempo-option input:checked+label {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .valor-preview {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .parking-section {
+            margin-bottom: 25px;
+        }
+
+        .parking-title {
+            font-size: 18px;
+            margin: 15px 0 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .tempo-input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+
+            .tempo-input-group {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚗 SISTEMA DE ESTACIONAMENTO</h1>
+            <p>✅ 25 VAGAS - Com opção de tempo na entrada</p>
+        </div>
+
+        <div class="stats" id="stats"></div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('vagas')">🅿️ VAGAS (25)</button>
+            <button class="tab-btn" onclick="showTab('entrada-saida')">📝 ENTRADA/SAÍDA</button>
+            <button class="tab-btn" onclick="showTab('clientes')">👥 CLIENTES</button>
+            <button class="tab-btn" onclick="showTab('veiculos')">🚙 VEÍCULOS</button>
+            <button class="tab-btn" onclick="showTab('relatorios')">📊 RELATÓRIOS</button>
+            <button class="tab-btn" onclick="showTab('precos')">💰 PREÇOS</button>
+        </div>
+
+        <!-- Aba Vagas -->
+        <div id="vagas" class="tab-content active">
+            <h2>🅿️ MAPA DAS 25 VAGAS</h2>
+            <div class="filter-bar">
+                <input type="text" id="filtroPlaca" placeholder="Filtrar por placa...">
+                <select id="filtroStatus">
+                    <option value="">Todos os status</option>
+                    <option value="available">Disponíveis</option>
+                    <option value="occupied">Ocupadas</option>
+                </select>
+                <select id="filtroTipo">
+                    <option value="">Todos os tipos</option>
+                    <option value="normal">Normais (22)</option>
+                    <option value="preferencial">Preferenciais (3)</option>
+                </select>
+                <button onclick="aplicarFiltroVagas()">🔍 Filtrar</button>
+                <button onclick="limparFiltroVagas()">🗑️ Limpar</button>
+            </div>
+            <div id="parkingSpotsContainer"></div>
+        </div>
+
+        <!-- Aba Entrada/Saída - COM OPÇÃO DE TEMPO -->
+        <div id="entrada-saida" class="tab-content">
+            <h2>📝 REGISTRO DE ENTRADA E SAÍDA</h2>
+            <div id="selectedSpotInfo" class="selected-spot" style="display: none;">
+                Vaga Selecionada: <span id="selectedSpotNumber">-</span>
+            </div>
+            <div class="grid-2">
+                <div>
+                    <div class="form-group">
+                        <label>Placa do Veículo</label>
+                        <input type="text" id="placaMovimento" placeholder="ABC-1234" autocomplete="off">
+                        <button onclick="buscarVeiculoPorPlaca()" style="margin-top: 5px;">🔍 Buscar Veículo</button>
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo de Vaga</label>
+                        <select id="tipoVagaMovimento">
+                            <option value="normal">Normal</option>
+                            <option value="preferencial">Preferencial</option>
+                        </select>
+                    </div>
+
+                    <!-- NOVO: SEÇÃO DE TEMPO NA ENTRADA -->
+                    <div class="tempo-container">
+                        <h3 style="margin-bottom:10px;">⏱️ TEMPO DE PERMANÊNCIA</h3>
+                        <div class="form-group">
+                            <label>Opção de Reserva</label>
+                            <div id="tempoOptionsEntrada">
+                                <div class="tempo-option">
+                                    <input type="radio" name="tempoTipoEntrada" id="tempoPorHoraEntrada" value="hora"
+                                        checked>
+                                    <label for="tempoPorHoraEntrada">⏰ Por Hora</label>
+                                </div>
+                                <div class="tempo-option">
+                                    <input type="radio" name="tempoTipoEntrada" id="tempoFixoEntrada" value="fixo">
+                                    <label for="tempoFixoEntrada">📅 Tempo Fixo</label>
+                                </div>
+                                <div class="tempo-option">
+                                    <input type="radio" name="tempoTipoEntrada" id="tempoPeriodoEntrada"
+                                        value="periodo">
+                                    <label for="tempoPeriodoEntrada">📆 Período Específico</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Opção Por Hora -->
+                        <div id="opcaoHoraEntrada">
+                            <div class="form-group">
+                                <label>Quantidade de Horas</label>
+                                <select id="quantidadeHorasEntrada">
+                                    <option value="1">1 hora - R$ 5,00</option>
+                                    <option value="2">2 horas - R$ 10,00</option>
+                                    <option value="3">3 horas - R$ 15,00</option>
+                                    <option value="4">4 horas - R$ 20,00</option>
+                                    <option value="6">6 horas - R$ 30,00</option>
+                                    <option value="8">8 horas (Diária) - R$ 40,00</option>
+                                    <option value="12">12 horas - R$ 60,00</option>
+                                    <option value="24">24 horas - R$ 80,00</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Opção Tempo Fixo -->
+                        <div id="opcaoFixoEntrada" style="display:none;">
+                            <div class="form-group">
+                                <label>Tempo de Permanência</label>
+                                <select id="tempoFixoSelectEntrada">
+                                    <option value="1h">1 Hora - R$ 5,00</option>
+                                    <option value="2h">2 Horas - R$ 10,00</option>
+                                    <option value="3h">3 Horas - R$ 15,00</option>
+                                    <option value="4h">4 Horas - R$ 20,00</option>
+                                    <option value="6h">6 Horas - R$ 30,00</option>
+                                    <option value="8h">8 Horas (Diária) - R$ 40,00</option>
+                                    <option value="1d">1 Diária - R$ 80,00</option>
+                                    <option value="2d">2 Diárias - R$ 160,00</option>
+                                    <option value="7d">7 Dias (Semanal) - R$ 500,00</option>
+                                    <option value="30d">30 Dias (Mensal) - R$ 1.500,00</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Opção Período Específico -->
+                        <div id="opcaoPeriodoEntrada" style="display:none;">
+                            <div class="tempo-input-group">
+                                <div class="form-group">
+                                    <label>Data/Hora Entrada</label>
+                                    <input type="datetime-local" id="dataEntradaPeriodoEntrada">
+                                </div>
+                                <div class="form-group">
+                                    <label>Data/Hora Saída</label>
+                                    <input type="datetime-local" id="dataSaidaPeriodoEntrada">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Preview do Valor -->
+                        <div id="valorPreviewEntrada" class="valor-preview" style="display:none;">
+                            💰 Valor Estimado: R$ <span id="valorEstimadoEntrada">0,00</span>
+                            <div id="tempoDescricaoEntrada" style="font-size:12px; margin-top:5px;"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Observação (opcional)</label>
+                        <input type="text" id="observacaoMovimento" placeholder="Observações...">
+                    </div>
+
+                    <button onclick="registrarEntrada()" class="btn-success">✅ Registrar Entrada com Tempo</button>
+                    <button onclick="registrarSaida()" class="btn-danger">❌ Registrar Saída</button>
+                    <button onclick="limparVagaSelecionada()" class="btn-warning">🗑️ Limpar Seleção</button>
+                </div>
+                <div>
+                    <div id="messageMovimento" class="message"></div>
+                    <div id="veiculoInfo"
+                        style="margin-top: 15px; padding: 10px; background: #f8f9fa; border-radius: 5px; display: none;">
+                        <strong>Informações do Veículo:</strong>
+                        <div id="veiculoDetalhes"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aba Clientes -->
+        <div id="clientes" class="tab-content">
+            <h2>📋 CADASTRO DE CLIENTES</h2>
+            <div class="grid-2">
+                <div>
+                    <div class="form-group">
+                        <label>Nome Completo *</label>
+                        <input type="text" id="clienteNome" placeholder="Nome do cliente">
+                    </div>
+                    <div class="form-group">
+                        <label>CPF/CNPJ *</label>
+                        <input type="text" id="clienteDocumento" placeholder="000.000.000-00">
+                    </div>
+                    <div class="form-group">
+                        <label>Telefone</label>
+                        <input type="text" id="clienteTelefone" placeholder="(00) 00000-0000">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="clienteEmail" placeholder="email@exemplo.com">
+                    </div>
+                    <button onclick="cadastrarCliente()" class="btn-success">💾 Cadastrar Cliente</button>
+                    <div id="messageCliente" class="message"></div>
+                </div>
+                <div>
+                    <div class="table-container">
+                        <h3>Clientes Cadastrados</h3>
+                        <table id="tabelaClientes">
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>CPF</th>
+                                    <th>Telefone</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aba Veículos -->
+        <div id="veiculos" class="tab-content">
+            <h2>🚙 CADASTRO DE VEÍCULOS</h2>
+            <div class="grid-2">
+                <div>
+                    <div class="form-group">
+                        <label>Placa *</label>
+                        <input type="text" id="veiculoPlaca" placeholder="ABC-1234">
+                    </div>
+                    <div class="form-group">
+                        <label>Modelo/Marca *</label>
+                        <input type="text" id="veiculoModelo" placeholder="Fiat Uno">
+                    </div>
+                    <div class="form-group">
+                        <label>Cor</label>
+                        <input type="text" id="veiculoCor" placeholder="Prata">
+                    </div>
+                    <div class="form-group">
+                        <label>Ano</label>
+                        <input type="number" id="veiculoAno" placeholder="2020">
+                    </div>
+                    <div class="form-group">
+                        <label>Cliente Associado</label>
+                        <select id="veiculoCliente">
+                            <option value="">Nenhum</option>
+                        </select>
+                    </div>
+                    <button onclick="cadastrarVeiculo()" class="btn-success">💾 Cadastrar Veículo</button>
+                    <div id="messageVeiculo" class="message"></div>
+                </div>
+                <div>
+                    <div class="table-container">
+                        <h3>Veículos Cadastrados</h3>
+                        <table id="tabelaVeiculos">
+                            <thead>
+                                <tr>
+                                    <th>Placa</th>
+                                    <th>Modelo</th>
+                                    <th>Cor</th>
+                                    <th>Cliente</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aba Relatórios -->
+        <div id="relatorios" class="tab-content">
+            <h2>📊 RELATÓRIOS</h2>
+            <div class="grid-2">
+                <div>
+                    <h3>Ocupação</h3>
+                    <div id="relatorioOcupacao"></div>
+                </div>
+                <div>
+                    <h3>Faturamento</h3>
+                    <div id="relatorioFaturamento"></div>
+                </div>
+            </div>
+            <div class="table-container">
+                <h3>Movimentações Recentes</h3>
+                <table id="tabelaMovimentacoes">
+                    <thead>
+                        <tr>
+                            <th>Placa</th>
+                            <th>Entrada</th>
+                            <th>Saída</th>
+                            <th>Valor</th>
+                            <th>Tempo Reservado</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Aba Preços -->
+        <div id="precos" class="tab-content">
+            <h2>💰 TABELA DE PREÇOS</h2>
+            <div class="grid-2">
+                <div>
+                    <div class="form-group">
+                        <label>Preço por Hora (R$)</label>
+                        <input type="number" id="precoHora" step="0.01" value="5.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Preço Diária (R$)</label>
+                        <input type="number" id="precoDiaria" step="0.01" value="80.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Preço Mensal (R$)</label>
+                        <input type="number" id="precoMensal" step="0.01" value="1500.00">
+                    </div>
+                    <button onclick="atualizarPrecos()">Atualizar Preços</button>
+                </div>
+                <div>
+                    <div class="stat-card">
+                        <h3>Preços Vigentes</h3>
+                        <p>💰 Hora: R$ <span id="displayPrecoHora">5.00</span></p>
+                        <p>📅 Diária: R$ <span id="displayPrecoDiaria">80.00</span></p>
+                        <p>📆 Mensal: R$ <span id="displayPrecoMensal">1500.00</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // CONFIGURAÇÃO: EXATAMENTE 25 VAGAS
+        // ============================================
+
+        let clients = JSON.parse(localStorage.getItem('clients')) || [];
+        let vehicles = JSON.parse(localStorage.getItem('vehicles')) || [];
+        let movements = JSON.parse(localStorage.getItem('movements')) || [];
+        let currentSpots = [];
+        let prices = JSON.parse(localStorage.getItem('prices')) || { hora: 5.00, diaria: 80.00, mensal: 1500.00 };
+        let selectedSpot = null;
+
+        // FUNÇÃO QUE GERA EXATAMENTE 25 VAGAS
+        function generateSpots() {
+            let spots = [];
+            for (let i = 1; i <= 25; i++) {
+                spots.push({
+                    number: i,
+                    type: i <= 3 ? 'preferencial' : 'normal',
+                    status: 'available',
+                    placa: null,
+                    entrada: null,
+                    tempoReservado: null,
+                    valorReserva: null
+                });
+            }
+            return spots;
+        }
+
+        // Carregar ou gerar as 25 vagas
+        let savedSpots = localStorage.getItem('spots');
+        if (savedSpots) {
+            currentSpots = JSON.parse(savedSpots);
+            if (currentSpots.length !== 25) {
+                currentSpots = generateSpots();
+                localStorage.setItem('spots', JSON.stringify(currentSpots));
+            }
+        } else {
+            currentSpots = generateSpots();
+            localStorage.setItem('spots', JSON.stringify(currentSpots));
+        }
+
+        // ============================================
+        // FUNÇÕES DE CÁLCULO DE TEMPO
+        // ============================================
+
+        function calcularValorPorTempoEntrada(tipoTempo, valor) {
+            const precoHora = prices.hora;
+            const precoDiaria = prices.diaria;
+
+            if (tipoTempo === 'hora') {
+                const horas = parseInt(valor);
+                if (horas >= 24) {
+                    const dias = Math.floor(horas / 24);
+                    return dias * precoDiaria + (horas % 24) * precoHora;
+                }
+                return horas * precoHora;
+            } else if (tipoTempo === 'fixo') {
+                const tempo = valor;
+                if (tempo.includes('h')) {
+                    return parseInt(tempo) * precoHora;
+                } else if (tempo.includes('d')) {
+                    return parseInt(tempo) * precoDiaria;
+                }
+            } else if (tipoTempo === 'periodo') {
+                const entrada = new Date(valor.entrada);
+                const saida = new Date(valor.saida);
+                const diffHoras = Math.ceil((saida - entrada) / (1000 * 60 * 60));
+                if (diffHoras >= 24) {
+                    const dias = Math.floor(diffHoras / 24);
+                    return dias * precoDiaria + (diffHoras % 24) * precoHora;
+                }
+                return diffHoras * precoHora;
+            }
+            return 0;
+        }
+
+        function getDescricaoTempo(tipoTempo, valor) {
+            if (tipoTempo === 'hora') {
+                return `${valor} hora(s)`;
+            } else if (tipoTempo === 'fixo') {
+                const tempo = valor;
+                if (tempo.includes('h')) {
+                    return `${tempo} de permanência`;
+                } else if (tempo.includes('d')) {
+                    return `${tempo} de permanência`;
+                }
+            } else if (tipoTempo === 'periodo') {
+                const entrada = new Date(valor.entrada);
+                const saida = new Date(valor.saida);
+                return `${entrada.toLocaleString()} até ${saida.toLocaleString()}`;
+            }
+            return '';
+        }
+
+        function atualizarPreviewValorEntrada() {
+            const tempoTipo = document.querySelector('input[name="tempoTipoEntrada"]:checked').value;
+            let valor = 0;
+            let descricao = '';
+
+            if (tempoTipo === 'hora') {
+                const horas = document.getElementById('quantidadeHorasEntrada').value;
+                valor = calcularValorPorTempoEntrada('hora', horas);
+                descricao = `${horas} hora(s) no estacionamento`;
+            } else if (tempoTipo === 'fixo') {
+                const tempo = document.getElementById('tempoFixoSelectEntrada').value;
+                valor = calcularValorPorTempoEntrada('fixo', tempo);
+                descricao = `Tempo fixo: ${tempo}`;
+            } else if (tempoTipo === 'periodo') {
+                const entrada = document.getElementById('dataEntradaPeriodoEntrada').value;
+                const saida = document.getElementById('dataSaidaPeriodoEntrada').value;
+                if (entrada && saida) {
+                    valor = calcularValorPorTempoEntrada('periodo', { entrada, saida });
+                    descricao = `Período: ${new Date(entrada).toLocaleString()} até ${new Date(saida).toLocaleString()}`;
+                }
+            }
+
+            document.getElementById('valorEstimadoEntrada').innerText = valor.toFixed(2);
+            document.getElementById('tempoDescricaoEntrada').innerText = descricao;
+            document.getElementById('valorPreviewEntrada').style.display = valor > 0 ? 'block' : 'none';
+        }
+
+        // Event listeners para preview do valor na entrada
+        document.getElementById('quantidadeHorasEntrada').addEventListener('change', atualizarPreviewValorEntrada);
+        document.getElementById('tempoFixoSelectEntrada').addEventListener('change', atualizarPreviewValorEntrada);
+        document.getElementById('dataEntradaPeriodoEntrada').addEventListener('change', atualizarPreviewValorEntrada);
+        document.getElementById('dataSaidaPeriodoEntrada').addEventListener('change', atualizarPreviewValorEntrada);
+
+        document.querySelectorAll('input[name="tempoTipoEntrada"]').forEach(radio => {
+            radio.addEventListener('change', function () {
+                document.getElementById('opcaoHoraEntrada').style.display = this.value === 'hora' ? 'block' : 'none';
+                document.getElementById('opcaoFixoEntrada').style.display = this.value === 'fixo' ? 'block' : 'none';
+                document.getElementById('opcaoPeriodoEntrada').style.display = this.value === 'periodo' ? 'block' : 'none';
+                atualizarPreviewValorEntrada();
+            });
+        });
+
+        // ============================================
+        // FUNÇÕES PRINCIPAIS
+        // ============================================
+
+        function updateStats() {
+            const totalSpots = currentSpots.length;
+            const occupiedSpots = currentSpots.filter(s => s.status === 'occupied').length;
+            const availableSpots = totalSpots - occupiedSpots;
+            const preferentialAvailable = currentSpots.filter(s => s.type === 'preferencial' && s.status === 'available').length;
+
+            document.getElementById('stats').innerHTML = `
+                <div class="stat-card"><h3>🚗 TOTAL VAGAS</h3><div class="stat-number">${totalSpots}</div></div>
+                <div class="stat-card"><h3>🟢 LIVRES</h3><div class="stat-number">${availableSpots}</div></div>
+                <div class="stat-card"><h3>🔴 OCUPADAS</h3><div class="stat-number">${occupiedSpots}</div></div>
+                <div class="stat-card"><h3>⭐ PREF LIVRES</h3><div class="stat-number">${preferentialAvailable}</div></div>
+                <div class="stat-card"><h3>📊 TAXA</h3><div class="stat-number">${Math.round(occupiedSpots / totalSpots * 100)}%</div></div>
+            `;
+        }
+
+        function renderParkingSpots() {
+            const container = document.getElementById('parkingSpotsContainer');
+            const preferenciais = currentSpots.filter(s => s.type === 'preferencial');
+            const normais = currentSpots.filter(s => s.type === 'normal');
+
+            container.innerHTML = `
+                <div class="parking-section">
+                    <div class="parking-title">⭐ VAGAS PREFERENCIAIS (${preferenciais.length} vagas - Vagas 1 a 3)</div>
+                    <div class="parking-spots">
+                        ${preferenciais.map(spot => renderSpotCard(spot)).join('')}
+                    </div>
+                </div>
+                <div class="parking-section">
+                    <div class="parking-title">🅿️ VAGAS NORMAIS (${normais.length} vagas - Vagas 4 a 25)</div>
+                    <div class="parking-spots">
+                        ${normais.map(spot => renderSpotCard(spot)).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSpotCard(spot) {
+            return `
+                <div class="spot ${spot.status} ${spot.type}" onclick="selecionarVaga(${spot.number})">
+                    <div class="spot-number">VAGA ${spot.number}</div>
+                    <div class="spot-status">${spot.type === 'preferencial' ? '⭐ PREFERENCIAL' : '🅿️ NORMAL'}<br>${spot.status === 'occupied' ? `🚗 ${spot.placa}` : '✅ DISPONÍVEL'}</div>
+                </div>
+            `;
+        }
+
+        function selecionarVaga(numero) {
+            const spot = currentSpots.find(s => s.number === numero);
+            if (spot.status === 'available') {
+                selectedSpot = spot;
+                document.getElementById('selectedSpotInfo').style.display = 'block';
+                document.getElementById('selectedSpotNumber').innerHTML = `${spot.number} (${spot.type === 'preferencial' ? 'PREFERENCIAL' : 'NORMAL'})`;
+                document.getElementById('tipoVagaMovimento').value = spot.type;
+                mostrarMensagem('movimento', `Vaga ${numero} selecionada!`, 'success');
+                showTab('entrada-saida');
+            } else {
+                mostrarMensagem('movimento', `Vaga ${numero} está ocupada por ${spot.placa}`, 'error');
+            }
+        }
+
+        function limparVagaSelecionada() {
+            selectedSpot = null;
+            document.getElementById('selectedSpotInfo').style.display = 'none';
+            document.getElementById('placaMovimento').value = '';
+            document.getElementById('valorPreviewEntrada').style.display = 'none';
+        }
+
+        function buscarVeiculoPorPlaca() {
+            const placa = document.getElementById('placaMovimento').value.toUpperCase();
+            const veiculo = vehicles.find(v => v.placa === placa);
+            const veiculoInfoDiv = document.getElementById('veiculoInfo');
+
+            if (veiculo) {
+                const cliente = clients.find(c => c.id == veiculo.clienteId);
+                document.getElementById('veiculoDetalhes').innerHTML = `
+                    <p><strong>Modelo:</strong> ${veiculo.modelo}</p>
+                    <p><strong>Cor:</strong> ${veiculo.cor || '-'}</p>
+                    <p><strong>Ano:</strong> ${veiculo.ano || '-'}</p>
+                    ${cliente ? `<p><strong>Cliente:</strong> ${cliente.nome}</p>` : ''}
+                `;
+                veiculoInfoDiv.style.display = 'block';
+            } else {
+                veiculoInfoDiv.style.display = 'none';
+                mostrarMensagem('movimento', 'Veículo não cadastrado!', 'error');
+            }
+        }
+
+        function registrarEntrada() {
+            const placa = document.getElementById('placaMovimento').value.toUpperCase();
+            if (!placa) {
+                mostrarMensagem('movimento', 'Informe a placa!', 'error');
+                return;
+            }
+
+            // Pegar dados do tempo selecionado
+            const tempoTipo = document.querySelector('input[name="tempoTipoEntrada"]:checked').value;
+            let tempoReservado = '';
+            let valorReserva = 0;
+            let saidaProgramada = null;
+
+            if (tempoTipo === 'hora') {
+                const horas = document.getElementById('quantidadeHorasEntrada').value;
+                tempoReservado = `${horas} hora(s)`;
+                valorReserva = calcularValorPorTempoEntrada('hora', horas);
+                const agora = new Date();
+                saidaProgramada = new Date(agora.getTime() + (parseInt(horas) * 60 * 60 * 1000)).toISOString();
+            } else if (tempoTipo === 'fixo') {
+                const tempo = document.getElementById('tempoFixoSelectEntrada').value;
+                tempoReservado = tempo;
+                valorReserva = calcularValorPorTempoEntrada('fixo', tempo);
+                const agora = new Date();
+                let horas = 0;
+                if (tempo.includes('h')) {
+                    horas = parseInt(tempo);
+                } else if (tempo.includes('d')) {
+                    horas = parseInt(tempo) * 24;
+                }
+                saidaProgramada = new Date(agora.getTime() + (horas * 60 * 60 * 1000)).toISOString();
+            } else if (tempoTipo === 'periodo') {
+                const entrada = document.getElementById('dataEntradaPeriodoEntrada').value;
+                const saida = document.getElementById('dataSaidaPeriodoEntrada').value;
+                if (entrada && saida) {
+                    tempoReservado = `${new Date(entrada).toLocaleString()} até ${new Date(saida).toLocaleString()}`;
+                    valorReserva = calcularValorPorTempoEntrada('periodo', { entrada, saida });
+                    saidaProgramada = saida;
+                }
+            }
+
+            let targetSpot = selectedSpot;
+            if (!targetSpot) {
+                const tipoVaga = document.getElementById('tipoVagaMovimento').value;
+                targetSpot = currentSpots.find(s => s.status === 'available' && s.type === tipoVaga);
+                if (!targetSpot) {
+                    mostrarMensagem('movimento', 'Não há vagas disponíveis!', 'error');
+                    return;
+                }
+            }
+
+            targetSpot.status = 'occupied';
+            targetSpot.placa = placa;
+            targetSpot.entrada = new Date().toISOString();
+            targetSpot.tempoReservado = tempoReservado;
+            targetSpot.valorReserva = valorReserva;
+            targetSpot.saidaProgramada = saidaProgramada;
+
+            movements.push({
+                id: Date.now(),
+                placa: placa,
+                entrada: new Date().toLocaleString(),
+                saida: null,
+                valor: valorReserva > 0 ? valorReserva : null,
+                tipoVaga: targetSpot.type,
+                vaga: targetSpot.number,
+                tempoReservado: tempoReservado,
+                saidaProgramada: saidaProgramada ? new Date(saidaProgramada).toLocaleString() : null
+            });
+
+            saveData();
+            renderParkingSpots();
+            updateStats();
+            updateReports();
+            limparVagaSelecionada();
+            mostrarMensagem('movimento', `✅ Entrada registrada na vaga ${targetSpot.number} - Valor: R$ ${valorReserva.toFixed(2)}`, 'success');
+            document.getElementById('placaMovimento').value = '';
+            document.getElementById('valorPreviewEntrada').style.display = 'none';
+        }
+
+        function registrarSaida() {
+            const placa = document.getElementById('placaMovimento').value.toUpperCase();
+            if (!placa) {
+                mostrarMensagem('movimento', 'Informe a placa!', 'error');
+                return;
+            }
+
+            const spot = currentSpots.find(s => s.placa === placa);
+            if (!spot) {
+                mostrarMensagem('movimento', 'Veículo não encontrado!', 'error');
+                return;
+            }
+
+            const entrada = new Date(spot.entrada);
+            const saida = new Date();
+            const horas = Math.ceil((saida - entrada) / (1000 * 60 * 60));
+            let valor = horas * prices.hora;
+
+            if (horas >= 8 && horas < 24) {
+                valor = Math.min(valor, prices.diaria);
+            } else if (horas >= 24) {
+                const dias = Math.floor(horas / 24);
+                valor = dias * prices.diaria + (horas % 24) * prices.hora;
+            }
+
+            // Se tinha reserva, usa o valor da reserva
+            if (spot.valorReserva && spot.valorReserva > 0) {
+                valor = spot.valorReserva;
+            }
+
+            spot.status = 'available';
+            spot.placa = null;
+            spot.entrada = null;
+            spot.tempoReservado = null;
+            spot.valorReserva = null;
+            spot.saidaProgramada = null;
+
+            const movement = movements.find(m => m.placa === placa && !m.saida);
+            if (movement) {
+                movement.saida = saida.toLocaleString();
+                movement.valor = valor.toFixed(2);
+            }
+
+            saveData();
+            renderParkingSpots();
+            updateStats();
+            updateReports();
+            mostrarMensagem('movimento', `❌ Saída registrada. Valor: R$ ${valor.toFixed(2)}`, 'success');
+            document.getElementById('placaMovimento').value = '';
+            limparVagaSelecionada();
+        }
+
+        function cadastrarCliente() {
+            const cliente = {
+                id: Date.now(),
+                nome: document.getElementById('clienteNome').value,
+                documento: document.getElementById('clienteDocumento').value,
+                telefone: document.getElementById('clienteTelefone').value,
+                email: document.getElementById('clienteEmail').value,
+                dataCadastro: new Date().toLocaleDateString('pt-BR')
+            };
+
+            if (!cliente.nome || !cliente.documento) {
+                mostrarMensagem('cliente', 'Preencha nome e documento!', 'error');
+                return;
+            }
+
+            clients.push(cliente);
+            saveData();
+            renderClientes();
+            atualizarSelectClientes();
+            limparFormCliente();
+            mostrarMensagem('cliente', 'Cliente cadastrado!', 'success');
+            updateStats();
+        }
+
+        function cadastrarVeiculo() {
+            const veiculo = {
+                placa: document.getElementById('veiculoPlaca').value.toUpperCase(),
+                modelo: document.getElementById('veiculoModelo').value,
+                cor: document.getElementById('veiculoCor').value,
+                ano: document.getElementById('veiculoAno').value,
+                clienteId: document.getElementById('veiculoCliente').value || null,
+                dataCadastro: new Date().toLocaleString()
+            };
+
+            if (!veiculo.placa || !veiculo.modelo) {
+                mostrarMensagem('veiculo', 'Preencha placa e modelo!', 'error');
+                return;
+            }
+
+            if (vehicles.find(v => v.placa === veiculo.placa)) {
+                mostrarMensagem('veiculo', 'Veículo já cadastrado!', 'error');
+                return;
+            }
+
+            vehicles.push(veiculo);
+            saveData();
+            renderVeiculos();
+            atualizarSelectClientes();
+            mostrarMensagem('veiculo', 'Veículo cadastrado!', 'success');
+            limparFormVeiculo();
+        }
+
+        function renderClientes() {
+            const tbody = document.querySelector('#tabelaClientes tbody');
+            tbody.innerHTML = clients.map(c => {
+                return `
+                    <tr>
+                        <td>${c.nome}</td>
+                        <td>${c.documento}</td>
+                        <td>${c.telefone || '-'}</td>
+                        <td><button onclick="excluirCliente(${c.id})" class="btn-danger">🗑️</button></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function excluirCliente(id) {
+            if (confirm('Excluir cliente?')) {
+                clients = clients.filter(c => c.id !== id);
+                saveData();
+                renderClientes();
+                atualizarSelectClientes();
+                mostrarMensagem('cliente', 'Cliente excluído!', 'success');
+            }
+        }
+
+        function renderVeiculos() {
+            const tbody = document.querySelector('#tabelaVeiculos tbody');
+            tbody.innerHTML = vehicles.map(v => {
+                const cliente = clients.find(c => c.id == v.clienteId);
+                return `
+                    <tr>
+                        <td>${v.placa}</td>
+                        <td>${v.modelo} - ${v.cor || '-'}</td>
+                        <td>${v.cor || '-'}</td>
+                        <td>${cliente ? cliente.nome : '-'}</td>
+                        <td><button onclick="removerVeiculo('${v.placa}')" class="btn-danger">🗑️</button></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function removerVeiculo(placa) {
+            if (confirm('Remover veículo?')) {
+                vehicles = vehicles.filter(v => v.placa !== placa);
+                saveData();
+                renderVeiculos();
+                mostrarMensagem('veiculo', 'Veículo removido!', 'success');
+            }
+        }
+
+        function atualizarSelectClientes() {
+            const select = document.getElementById('veiculoCliente');
+            select.innerHTML = '<option value="">Nenhum</option>' +
+                clients.map(c => `<option value="${c.id}">${c.nome} - ${c.documento}</option>`).join('');
+        }
+
+        function updateReports() {
+            const ocupados = currentSpots.filter(s => s.status === 'occupied').length;
+            const total = currentSpots.length;
+            document.getElementById('relatorioOcupacao').innerHTML = `
+                <div class="stat-card">📊 Ocupação: ${Math.round(ocupados / total * 100)}%</div>
+                <div class="stat-card">🟢 Livres: ${total - ocupados}</div>
+                <div class="stat-card">🔴 Ocupadas: ${ocupados}</div>
+            `;
+
+            const totalFaturado = movements.filter(m => m.valor).reduce((sum, m) => sum + parseFloat(m.valor), 0);
+            document.getElementById('relatorioFaturamento').innerHTML = `
+                <div class="stat-card">💰 Total: R$ ${totalFaturado.toFixed(2)}</div>
+                <div class="stat-card">🚗 Movimentações: ${movements.length}</div>
+            `;
+
+            const tbody = document.querySelector('#tabelaMovimentacoes tbody');
+            tbody.innerHTML = movements.slice(-15).reverse().map(m => `
+                <tr>
+                    <td>${m.placa}</td>
+                    <td>${m.entrada}</td>
+                    <td>${m.saida || 'Em andamento'}</td>
+                    <td>${m.valor ? 'R$ ' + m.valor : '-'}</td>
+                    <td>${m.tempoReservado || '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        function atualizarPrecos() {
+            prices.hora = parseFloat(document.getElementById('precoHora').value);
+            prices.diaria = parseFloat(document.getElementById('precoDiaria').value);
+            prices.mensal = parseFloat(document.getElementById('precoMensal').value);
+
+            document.getElementById('displayPrecoHora').innerText = prices.hora.toFixed(2);
+            document.getElementById('displayPrecoDiaria').innerText = prices.diaria.toFixed(2);
+            document.getElementById('displayPrecoMensal').innerText = prices.mensal.toFixed(2);
+
+            saveData();
+            mostrarMensagem('precos', 'Preços atualizados!', 'success');
+            atualizarPreviewValorEntrada();
+        }
+
+        function aplicarFiltroVagas() {
+            const placa = document.getElementById('filtroPlaca').value.toUpperCase();
+            const status = document.getElementById('filtroStatus').value;
+            const tipo = document.getElementById('filtroTipo').value;
+
+            let filtered = [...currentSpots];
+            if (placa) filtered = filtered.filter(s => s.placa && s.placa.includes(placa));
+            if (status) filtered = filtered.filter(s => s.status === status);
+            if (tipo) filtered = filtered.filter(s => s.type === tipo);
+
+            const preferenciais = filtered.filter(s => s.type === 'preferencial');
+            const normais = filtered.filter(s => s.type === 'normal');
+
+            document.getElementById('parkingSpotsContainer').innerHTML = `
+                <div class="parking-section">
+                    <div class="parking-title">⭐ PREFERENCIAIS (${preferenciais.length})</div>
+                    <div class="parking-spots">${preferenciais.map(spot => renderSpotCard(spot)).join('')}</div>
+                </div>
+                <div class="parking-section">
+                    <div class="parking-title">🅿️ NORMAIS (${normais.length})</div>
+                    <div class="parking-spots">${normais.map(spot => renderSpotCard(spot)).join('')}</div>
+                </div>
+            `;
+        }
+
+        function limparFiltroVagas() {
+            document.getElementById('filtroPlaca').value = '';
+            document.getElementById('filtroStatus').value = '';
+            document.getElementById('filtroTipo').value = '';
+            renderParkingSpots();
+        }
+
+        function limparFormCliente() {
+            document.getElementById('clienteNome').value = '';
+            document.getElementById('clienteDocumento').value = '';
+            document.getElementById('clienteTelefone').value = '';
+            document.getElementById('clienteEmail').value = '';
+        }
+
+        function limparFormVeiculo() {
+            document.getElementById('veiculoPlaca').value = '';
+            document.getElementById('veiculoModelo').value = '';
+            document.getElementById('veiculoCor').value = '';
+            document.getElementById('veiculoAno').value = '';
+        }
+
+        function mostrarMensagem(contexto, mensagem, tipo) {
+            const msgDiv = document.getElementById(`message${contexto.charAt(0).toUpperCase() + contexto.slice(1)}`);
+            if (msgDiv) {
+                msgDiv.textContent = mensagem;
+                msgDiv.className = `message ${tipo}`;
+                msgDiv.style.display = 'block';
+                setTimeout(() => msgDiv.style.display = 'none', 3000);
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('clients', JSON.stringify(clients));
+            localStorage.setItem('vehicles', JSON.stringify(vehicles));
+            localStorage.setItem('movements', JSON.stringify(movements));
+            localStorage.setItem('spots', JSON.stringify(currentSpots));
+            localStorage.setItem('prices', JSON.stringify(prices));
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabId === 'relatorios') updateReports();
+            if (tabId === 'clientes') renderClientes();
+            if (tabId === 'veiculos') renderVeiculos();
+            if (tabId === 'vagas') renderParkingSpots();
+        }
+
+        function init() {
+            renderParkingSpots();
+            updateStats();
+            renderClientes();
+            renderVeiculos();
+            updateReports();
+            atualizarSelectClientes();
+            document.getElementById('displayPrecoHora').innerText = prices.hora.toFixed(2);
+            document.getElementById('displayPrecoDiaria').innerText = prices.diaria.toFixed(2);
+            document.getElementById('displayPrecoMensal').innerText = prices.mensal.toFixed(2);
+
+            // Inicializar opções de tempo na entrada
+            document.getElementById('opcaoHoraEntrada').style.display = 'block';
+            document.getElementById('opcaoFixoEntrada').style.display = 'none';
+            document.getElementById('opcaoPeriodoEntrada').style.display = 'none';
+        }
+
+        init();
+    </script>
+</body>
+
+</html>
